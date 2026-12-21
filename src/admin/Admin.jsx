@@ -314,8 +314,8 @@ export default function Admin() {
   // เปลี่ยนส่วนที่ไฮไลต์เฉพาะเมื่อย้ายไปหัวข้ออื่น (คลิกในหัวข้อเดิมไม่ทำให้พรีวิวเลื่อนกลับ)
   const activate = useCallback((a) => setActive((p) => (p && a && p.label === a.label && p.tokens.join() === a.tokens.join() ? p : a)), [])
   const readPref = (k, d) => { try { return localStorage.getItem(k) ?? d } catch { return d } }
-  const [showPreview, setShowPreview] = useState(() => readPref('s7-admin-preview', matchMedia('(min-width: 1200px)').matches ? '1' : '0') === '1')
-  const [device, setDevice] = useState(() => readPref('s7-admin-device', 'desktop'))
+  const [showPreview, setShowPreview] = useState(() => matchMedia('(min-width: 1000px)').matches && readPref('s7-admin-preview', matchMedia('(min-width: 1200px)').matches ? '1' : '0') === '1')
+  const [device, setDevice] = useState(() => (matchMedia('(max-width: 640px)').matches ? 'mobile' : readPref('s7-admin-device', 'desktop')))
   useEffect(() => { try { localStorage.setItem('s7-admin-preview', showPreview ? '1' : '0'); localStorage.setItem('s7-admin-device', device) } catch { /* ไม่มี storage ก็ไม่เป็นไร */ } }, [showPreview, device])
   const section = sectionById(sid)
 
@@ -431,8 +431,8 @@ export default function Admin() {
         <span className={`ad-state ${dirty ? 'dirty' : ''}`} aria-live="polite">{dirty ? '● ยังไม่บันทึก' : saved ? '✓ บันทึกล่าสุดแล้ว' : ''}</span>
         <div className="ad-actions">
           <button className={`ad-btn ad-ghost ${showPreview ? 'is-on' : ''}`} aria-pressed={showPreview} onClick={() => setShowPreview((v) => !v)}>พรีวิว</button>
-          <button className="ad-btn ad-ghost" onClick={() => navigate(viewPath)} title="เปิดหน้าเว็บเต็มจอพร้อมการแก้ไข (ยังไม่บันทึกก็ดูได้)">ดูหน้าเว็บ ↗</button>
-          <button className="ad-btn ad-ghost" onClick={() => setShowHistory(true)}>ประวัติ · สำรอง</button>
+          <button className="ad-btn ad-ghost ad-wide-only" onClick={() => navigate(viewPath)} title="เปิดหน้าเว็บเต็มจอพร้อมการแก้ไข (ยังไม่บันทึกก็ดูได้)">ดูหน้าเว็บ ↗</button>
+          <button className="ad-btn ad-ghost ad-wide-only" onClick={() => setShowHistory(true)}>ประวัติ · สำรอง</button>
           <button className="ad-btn ad-primary" disabled={!dirty || saving} onClick={save}>{saving ? 'กำลังบันทึก…' : 'บันทึก'}</button>
           <button className="ad-btn ad-ghost ad-logout" onClick={logout}>ออกจากระบบ</button>
         </div>
@@ -481,6 +481,10 @@ export default function Admin() {
               })}
             </div>
           ))}
+          <div className="ad-side-mobile">
+            <button className="ad-side-item" onClick={() => { setNavOpen(false); navigate(viewPath) }}>ดูหน้าเว็บ ↗</button>
+            <button className="ad-side-item" onClick={() => { setNavOpen(false); setShowHistory(true) }}>ประวัติ · สำรอง</button>
+          </div>
           <button className="ad-side-item ad-side-logout" onClick={logout}>ออกจากระบบ</button>
         </nav>
 
@@ -529,7 +533,7 @@ export default function Admin() {
               <div className="ad-savebar" role="region" aria-label="การแก้ไขที่ยังไม่บันทึก">
                 <span>มีการแก้ไขที่ยังไม่บันทึก</span>
                 <div className="ad-row">
-                  <button className="ad-btn ad-ghost ad-small" onClick={discard}>ยกเลิกการแก้ไข</button>
+                  <button className="ad-btn ad-ghost ad-small" onClick={discard}>ยกเลิก<span className="ad-wide-only">การแก้ไข</span></button>
                   <button className="ad-btn ad-primary ad-small" disabled={saving} onClick={save}>{saving ? 'กำลังบันทึก…' : 'บันทึก'}</button>
                 </div>
               </div>
