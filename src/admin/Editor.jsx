@@ -1,12 +1,14 @@
-import { useId, useRef, useState } from 'react'
+import { createContext, useContext, useId, useRef, useState } from 'react'
 import { thumbUrl } from '../media.js'
 import { uploadImage, formatSize } from './upload.js'
 import {
-  LABELS, HINTS, COLORS, blank, summary,
+  LABELS, HINTS, COLORS, blank, summary, itemShape,
   isImageKey, isImageListKey, isImageValue, isLongKey, isLinkKey,
 } from './schema.js'
 
 const label = (k) => LABELS[k] || k
+// หัวข้อบนสุดที่กำลังแก้ (เช่น PROJECTS) ใช้หาโครงของรายการในลิสต์
+export const ShapeScope = createContext(null)
 const move = (arr, i, d) => {
   const j = i + d
   if (j < 0 || j >= arr.length) return arr
@@ -141,7 +143,13 @@ function ArrayField({ k, value, onChange }) {
   const confirmRemove = (i) => {
     if (confirm(`ลบ "${summary(value[i], i)}" ?`)) onChange(value.filter((_, j) => j !== i))
   }
+  const shape = itemShape(useContext(ShapeScope), k)
   if (isImageListKey(k) || (value.length && value.every(isImageValue))) return <ImageList value={value} onChange={onChange} />
+  // ลิสต์ที่ควรเป็นการ์ด (มีโครงในเนื้อหาเริ่มต้น) แต่ยังว่าง หรือเคยถูกบันทึกเป็นข้อความล้วน → แสดงเป็นการ์ดพร้อมช่องครบ
+  if (shape && value.some((v) => typeof v === 'string')) {
+    const main = ['name', 'title', 'label'].find((x) => x in shape) || Object.keys(shape)[0]
+    value = value.map((v) => (typeof v === 'string' ? { ...shape, [main]: v } : v))
+  }
 
   // คู่ข้อมูล เช่น facts: [["Location","..."], ...]
   if (value.length && value.every((v) => Array.isArray(v) && v.length === 2)) {
@@ -160,7 +168,7 @@ function ArrayField({ k, value, onChange }) {
   }
 
   // ลิสต์ข้อความ เช่น ย่อหน้า
-  if (!value.length || value.every((v) => typeof v === 'string')) {
+  if (!shape && (!value.length || value.every((v) => typeof v === 'string'))) {
     return (
       <div className="ad-strings">
         {value.map((v, i) => (
@@ -179,8 +187,8 @@ function ArrayField({ k, value, onChange }) {
   }
 
   // ลิสต์ของรายการ (การ์ด)
-  const allKeys = [...new Set(value.flatMap((v) => (v && typeof v === 'object' ? Object.keys(v) : [])))]
-  const template = Object.fromEntries(allKeys.map((key) => [key, blank(value.find((v) => v?.[key] !== undefined)?.[key])]))
+  const allKeys = [...new Set([...value.flatMap((v) => (v && typeof v === 'object' ? Object.keys(v) : [])), ...Object.keys(shape || {})])]
+  const template = Object.fromEntries(allKeys.map((key) => [key, blank(value.find((v) => v?.[key] !== undefined)?.[key] ?? shape?.[key])]))
   return (
     <div className="ad-list">
       {value.map((item, i) => (

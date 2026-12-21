@@ -3,7 +3,7 @@ import { useContentState } from '../content.jsx'
 import { DEFAULT_CONTENT, CONTENT_KEYS, mergeContent } from '../data/index.js'
 import { navigate } from '../router.js'
 import Logo from '../components/Logo.jsx'
-import { Field } from './Editor.jsx'
+import { Field, ShapeScope } from './Editor.jsx'
 import PreviewPane from './PreviewPane.jsx'
 import { SECTIONS, CATEGORIES, KEY_TITLES, KEY_DESC, FIELD_GROUPS, LABELS, blank } from './schema.js'
 import './admin.css'
@@ -514,13 +514,13 @@ export default function Admin() {
 
                 {section.map
                   ? (entry && content[section.map][entry]
-                    ? <GroupedEntry map={section.map} value={content[section.map][entry]} all={content[section.map]} onChange={setEntryValue} onActivate={activate} />
+                    ? <ShapeScope.Provider value={section.map}><GroupedEntry map={section.map} value={content[section.map][entry]} all={content[section.map]} onChange={setEntryValue} onActivate={activate} /></ShapeScope.Provider>
                     : <p className="ad-empty">เลือกรายการจากเมนูด้านซ้าย</p>)
                   : section.keys.map((k, i) => (
                     <Panel key={k} id={`ad-k-${k}`} title={KEY_TITLES[k] || k} desc={KEY_DESC[k]} count={countOf(content[k])}
                       changed={JSON.stringify(content[k]) !== JSON.stringify(DEFAULT_CONTENT[k])} onReset={() => resetKey(k)}
                       defaultOpen={section.keys.length <= 2 || i === 0} onActivate={() => activate({ tokens: [k], label: KEY_TITLES[k] || k })}>
-                      <Field top k={k} value={content[k]} onChange={(v) => setKey(k, v)} />
+                      <ShapeScope.Provider value={k}><Field top k={k} value={content[k]} onChange={(v) => setKey(k, v)} /></ShapeScope.Provider>
                     </Panel>
                   ))}
               </>

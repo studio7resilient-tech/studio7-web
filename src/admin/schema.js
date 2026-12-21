@@ -1,3 +1,4 @@
+import { DEFAULT_CONTENT } from '../data/index.js'
 // โครงของ dashboard: เมนูด้านซ้าย, ชื่อช่องภาษาไทย, และกฎว่าช่องไหนเป็นรูป/วันที่/สี/ข้อความยาว
 // เมนูด้านซ้าย แบ่งเป็นหมวด
 export const CATEGORIES = [
@@ -97,6 +98,26 @@ export const isImageKey = (k) => IMAGE_KEYS.includes(k)
 export const isImageListKey = (k) => IMAGE_LIST_KEYS.includes(k)
 export const isLongKey = (k) => LONG_KEYS.includes(k)
 export const isLinkKey = (k) => LINK_KEYS.includes(k)
+
+// โครงของรายการในลิสต์ (เช่น ผู้เข้าร่วม = ชื่อ + รูป + ลิงก์) อ่านจากเนื้อหาเริ่มต้นในโค้ด
+// แยกตามหัวข้อบนสุด (PROJECTS, ALUMNI, ...) เพื่อให้ลิสต์ที่ยังว่าง เช่น ผู้เข้าร่วมปีใหม่ ได้ช่องครบตั้งแต่รายการแรก
+const SHAPES = {}
+function collectShapes(v, top, k) {
+  if (Array.isArray(v)) {
+    for (const x of v) {
+      if (x && typeof x === 'object' && !Array.isArray(x)) {
+        const s = (SHAPES[`${top}:${k}`] ||= {})
+        for (const [kk, xx] of Object.entries(x)) if (!(kk in s)) s[kk] = xx
+      }
+      collectShapes(x, top, k)
+    }
+  } else if (v && typeof v === 'object') for (const [kk, x] of Object.entries(v)) collectShapes(x, top, kk)
+}
+for (const [top, v] of Object.entries(DEFAULT_CONTENT)) collectShapes(v, top, top)
+export function itemShape(top, k) {
+  const s = SHAPES[`${top}:${k}`]
+  return s ? Object.fromEntries(Object.entries(s).map(([kk, x]) => [kk, blank(x)])) : null
+}
 
 export function blank(v) {
   if (Array.isArray(v)) return []

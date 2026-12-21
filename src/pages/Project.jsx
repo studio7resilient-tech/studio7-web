@@ -24,6 +24,9 @@ function Person({ p, i }) {
 export default function Project({ year }) {
   const { PROJECTS, THESIS } = useContent()
   const d = PROJECTS[year]
+  // รายชื่อที่บันทึกเป็นข้อความล้วน (จาก dashboard รุ่นก่อน) ก็แสดงได้
+  const people = (d.people || []).map((p) => (typeof p === 'string' ? { name: p } : p)).filter((p) => p?.name || p?.photo)
+  const thesisList = (d.thesis || []).map((t) => (typeof t === 'string' ? { title: t } : t))
   const [show, lightbox] = useGallery()
   const [all, setAll] = useState(false)
   const w = d.workshop
@@ -48,11 +51,11 @@ export default function Project({ year }) {
         </div>
       </section>
 
-      {d.people.length > 0 && (
+      {people.length > 0 && (
         <section className="section band" data-edit="people">
           <div className="wrap">
-            <SectionHead no={no()} kicker="Participants" title={`ผู้เข้าร่วม ${d.people.length} คน`} />
-            <div className="people">{d.people.map((p, i) => <Person key={p.name} p={p} i={i} />)}</div>
+            <SectionHead no={no()} kicker="Participants" title={`ผู้เข้าร่วม ${people.length} คน`} />
+            <div className="people">{people.map((p, i) => <Person key={i} p={p} i={i} />)}</div>
           </div>
         </section>
       )}
@@ -89,9 +92,9 @@ export default function Project({ year }) {
       <section className="section band" data-edit="thesisTitle thesis">
         <div className="wrap">
           <SectionHead no={no()} kicker="Thesis" title={d.thesisTitle || 'Thesis Projects'} />
-          {d.thesis.length ? (
+          {thesisList.length ? (
             <div className="thesis">
-              {d.thesis.map((t, i) => {
+              {thesisList.map((t, i) => {
                 const body = (
                   <>
                     <span className="thesis-img zoom"><img src={thumb(t.img)} alt={t.title || `Thesis ${i + 1}`} loading="lazy" /></span>
@@ -105,7 +108,7 @@ export default function Project({ year }) {
                 )
                 return t.link
                   ? <a key={i} className="thesis-card" href={t.link}>{body}</a>
-                  : <button key={i} type="button" className="thesis-card" onClick={() => show(d.thesis.map((x) => x.img), i)}>{body}</button>
+                  : <button key={i} type="button" className="thesis-card" onClick={() => show(thesisList.map((x) => x.img), i)}>{body}</button>
               })}
             </div>
           ) : (
@@ -113,7 +116,7 @@ export default function Project({ year }) {
           )}
         </div>
       </section>
-      {d.thesis.length > 0 && Object.values(THESIS).some((t) => t.year === year && t.location) && <ThesisMap year={year} title={`Thesis ${year} around the world`} no={no()} />}
+      {thesisList.length > 0 && Object.values(THESIS).some((t) => t.year === year && t.location) && <ThesisMap year={year} title={`Thesis ${year} around the world`} no={no()} />}
 
       <nav className="pager wrap" aria-label="ปีอื่น">
         {idx > 0 ? <a href={`/projects/${years[idx - 1]}`} className="pager-prev"><span className="mono">← ปีก่อนหน้า</span><strong>Projects {years[idx - 1]}</strong></a> : <span />}
