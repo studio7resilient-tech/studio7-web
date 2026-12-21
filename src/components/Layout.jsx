@@ -29,7 +29,8 @@ function Header({ path, overHero }) {
     document.documentElement.classList.toggle('menu-open', open)
     const esc = (e) => { if (e.key === 'Escape') setOpen(false) }
     addEventListener('keydown', esc)
-    return () => removeEventListener('keydown', esc)
+    // ปลดล็อกการเลื่อนเสมอเมื่อปิดเมนู/ออกจากหน้า (เช่น กด "เข้าสู่ระบบ" จากเมนูมือถือแล้วไปหน้า admin)
+    return () => { removeEventListener('keydown', esc); document.documentElement.classList.remove('menu-open') }
   }, [open])
   // ซ่อนแถบเมนูเมื่อเลื่อนลง แสดงเมื่อเลื่อนขึ้น
   useEffect(() => {

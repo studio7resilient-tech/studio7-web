@@ -50,6 +50,7 @@ function Site() {
   const r = parsePath(path, content)
   useEffect(() => { document.title = metaFor(r, content).title }, [path, content])
 
+  useEffect(() => { if (r.page === 'admin') document.documentElement.classList.remove('menu-open') }, [r.page])
   if (r.page === 'admin') {
     return <Suspense fallback={<p className="admin-loading">กำลังโหลด…</p>}><Admin /></Suspense>
   }
